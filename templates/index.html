@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SoundsBell - Dashboard</title>
+    <style>
+        /* ====== RESET & BASE ====== */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg-primary: #0f172a;
+            --bg-card: #1e293b;
+            --bg-card-hover: #263450;
+            --bg-input: #0f172a;
+            --border: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --accent: #06b6d4;
+            --accent-glow: rgba(6, 182, 212, 0.3);
+            --success: #22c55e;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --radius: 12px;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* ====== HEADER ====== */
+        .header {
+            background: linear-gradient(135deg, #0c4a6e 0%, #164e63 50%, #1e3a5f 100%);
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header h1 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .header h1 span { color: var(--accent); }
+
+        .header-clock {
+            font-size: 2rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            color: var(--accent);
+            margin-top: 4px;
+            text-shadow: 0 0 20px var(--accent-glow);
+        }
+
+        .header-date {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 3px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-top: 6px;
+        }
+
+        .admin-only-card, .admin-only-flex, .admin-only-inline { display: none !important; }
+                body.admin-mode .admin-only-flex { display: flex !important; }
+        body.admin-mode .admin-only-inline { display: inline-block !important; }
+
+        .admin-button {
+            margin-top: 8px; padding: 5px 12px; border-radius: 20px;
+            border: 1px solid var(--border); background: rgba(15,23,42,.6);
+            color: var(--text-secondary); cursor: pointer; font-size: .75rem;
+        }
+
+        .status-badge.online {
+            background: rgba(34, 197, 94, 0.15);
+            color: var(--success);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+
+        /* ====== CONTAINER ====== */
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+
+        /* ====== CARDS ====== */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+
+        .card-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* ====== BUNYI SEKARANG BUTTON ====== */
+        .btn-bunyi {
+            width: 100%;
+            padding: 18px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            background: linear-gradient(135deg, #06b6d4, #0891b2);
+            color: white;
+            letter-spacing: 0.5px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px var(--accent-glow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-bunyi:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px var(--accent-glow);
+        }
+
+        .btn-bunyi:active { transform: translateY(0); }
+
+        .btn-bunyi.playing {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            box-shadow: 0 4px 20px rgba(239, 68, 68, 0.3);
+            animation: pulse-red 1.5s infinite;
+        }
+
+        @keyframes pulse-red {
+            0%, 100% { box-shadow: 0 4px 20px rgba(239, 68, 68, 0.3); }
+            50% { box-shadow: 0 4px 35px rgba(239, 68, 68, 0.5); }
+        }
+
+        .btn-bunyi-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-bunyi-row .btn-bunyi { flex: 1; }
+
+        .btn-stop {
+            width: auto;
+            min-width: 100px;
+            flex: 0 0 auto;
+            padding: 18px 20px;
+            font-size: 1rem;
+            font-weight: 700;
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .btn-stop:hover { transform: translateY(-2px); }
+
+        /* ====== SELECT AUDIO ====== */
+        .audio-select-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .audio-select-row select {
+            flex: 1;
+        }
+
+        /* ====== FORMS ====== */
+        select, input[type="text"], input[type="time"], input[type="file"], input[type="number"] {
+            width: 100%;
+            padding: 10px 14px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        select:focus, input:focus {
+            border-color: var(--accent);
+        }
+
+        label {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+            font-weight: 500;
+        }
+
+        .form-group { margin-bottom: 12px; }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        /* ====== CHECKBOX GROUP (Hari) ====== */
+        .hari-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .hari-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 6px 10px;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            font-size: 0.78rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+            color: var(--text-secondary);
+            background: transparent;
+        }
+
+        .hari-chip input { display: none; }
+
+        .hari-chip.active {
+            background: rgba(6, 182, 212, 0.15);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* ====== BUTTONS ====== */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-primary:hover { background: #0891b2; }
+
+        .btn-secondary {
+            background: var(--bg-input);
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-danger {
+            background: transparent;
+            color: var(--danger);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-danger:hover {
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 0.78rem;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        /* ====== JADWAL TABLE ====== */
+        .jadwal-list { list-style: none; }
+
+        .jadwal-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            margin-bottom: 8px;
+            transition: all 0.2s;
+        }
+
+        .jadwal-item:hover { border-color: var(--accent); }
+
+        .jadwal-item.inactive { opacity: 0.45; }
+
+        .jadwal-time {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--accent);
+            min-width: 65px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .jadwal-info { flex: 1; min-width: 0; }
+
+        .jadwal-info .ket {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .jadwal-info .detail {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .jadwal-info .hari-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 3px;
+            margin-top: 4px;
+        }
+
+        .jadwal-info .hari-tag {
+            font-size: 0.65rem;
+            padding: 1px 6px;
+            border-radius: 4px;
+            background: rgba(6, 182, 212, 0.1);
+            color: var(--accent);
+            border: 1px solid rgba(6, 182, 212, 0.2);
+        }
+
+        .jadwal-actions {
+            display: flex;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .jadwal-actions button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: background 0.2s;
+            color: var(--text-muted);
+        }
+
+        .jadwal-actions button:hover {
+            background: rgba(255,255,255,0.05);
+        }
+
+        .jadwal-toggle {
+            width: 44px;
+            height: 24px;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            position: relative;
+            transition: background 0.3s;
+            flex-shrink: 0;
+        }
+
+        .jadwal-toggle.on { background: var(--success); }
+        .jadwal-toggle.off { background: var(--text-muted); }
+
+        .jadwal-toggle::after {
+            content: '';
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: white;
+            transition: transform 0.3s;
+        }
+
+        .jadwal-toggle.on::after { transform: translateX(20px); }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* ====== UPLOAD ====== */
+        .upload-area {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .upload-area input[type="file"] { flex: 1; }
+
+        /* ====== TOAST ====== */
+        .toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .toast {
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            animation: slideIn 0.3s ease;
+            max-width: 320px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+        }
+
+        .toast.success {
+            background: rgba(34, 197, 94, 0.15);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            color: var(--success);
+        }
+
+        .toast.error {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: var(--danger);
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(40px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* ====== MODAL ====== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+            z-index: 200;
+            justify-content: center;
+            align-items: flex-end;
+            padding: 16px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px 16px 12px 12px;
+            width: 100%;
+            max-width: 480px;
+            max-height: 85vh;
+            overflow-y: auto;
+            padding: 24px;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .modal h3 {
+            font-size: 1.1rem;
+            margin-bottom: 16px;
+            color: var(--accent);
+        }
+
+        /* ====== CLOCK STATUS ====== */
+        .clock-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .clock-item {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px;
+            min-width: 0;
+        }
+
+        .clock-label {
+            color: var(--text-muted);
+            font-size: 0.72rem;
+            margin-bottom: 2px;
+        }
+
+        .clock-value {
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .clock-status-ok { color: var(--success); }
+        .clock-status-warn { color: var(--warning); }
+
+        .delay-settings {
+            display: flex;
+            gap: 10px;
+            align-items: end;
+            margin-top: 12px;
+        }
+
+        .delay-settings .form-group {
+            flex: 1;
+            margin-bottom: 0;
+        }
+
+        .status-pill {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        .status-pill.connected {
+            border-color: rgba(34, 197, 94, 0.35);
+            color: var(--success);
+            background: rgba(34, 197, 94, 0.12);
+        }
+
+        .status-pill.disconnected {
+            border-color: rgba(239, 68, 68, 0.35);
+            color: var(--danger);
+            background: rgba(239, 68, 68, 0.12);
+        }
+
+        /* ====== APP NAVIGATION ====== */
+        .page-card { display: none !important; }
+        body[data-page="home"] .page-home:not(.admin-only-card),
+        body[data-page="schedule"] .page-schedule:not(.admin-only-card),
+        body[data-page="audio"] .page-audio:not(.admin-only-card),
+        body[data-page="settings"] .page-settings:not(.admin-only-card) { display: block !important; }
+        body.admin-mode[data-page="audio"] .page-audio.admin-only-card,
+        body.admin-mode[data-page="settings"] .page-settings.admin-only-card { display: block !important; }
+        body.admin-mode .operator-only { display: none !important; }
+
+        .page-heading {
+            font-size: 1.2rem; font-weight: 700; margin: 2px 2px 14px;
+        }
+        .muted-copy { color: var(--text-secondary); font-size: .88rem; margin-bottom: 14px; }
+        .app-nav {
+            position: fixed; left: 0; right: 0; bottom: 0; height: 66px;
+            display: grid; grid-template-columns: repeat(4, 1fr);
+            background: rgba(15, 23, 42, .98); border-top: 1px solid var(--border);
+            z-index: 500; padding-bottom: env(safe-area-inset-bottom);
+        }
+        .nav-item {
+            border: 0; background: transparent; color: var(--text-muted);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: 1px; cursor: pointer; font-family: inherit;
+        }
+        .nav-item span { font-size: 1.25rem; line-height: 1; }
+        .nav-item small { font-size: .68rem; }
+        .nav-item.active { color: var(--accent); background: rgba(6,182,212,.08); }
+        .container { padding-bottom: 88px; }
+
+        .audio-library-list { display: grid; gap: 8px; }
+        .audio-library-item {
+            display: flex; align-items: center; gap: 10px; padding: 11px 12px;
+            border-radius: 8px; border: 1px solid var(--border); background: var(--bg-input);
+            color: var(--text-secondary); font-size: .85rem; overflow-wrap: anywhere;
+        }
+        .audio-library-item span { color: var(--accent); font-size: 1.1rem; }
+        .history-list { display: grid; gap: 8px; }
+        .history-item { padding: 10px 12px; border: 1px solid var(--border);
+            border-radius: 8px; background: var(--bg-input); font-size: .8rem; }
+        .history-item .history-main { display: flex; justify-content: space-between; gap: 10px; }
+        .history-ok { color: var(--success); }
+        .history-fail { color: var(--danger); }
+        .history-detail { color: var(--text-muted); margin-top: 3px; overflow-wrap: anywhere; }
+
+        /* ====== RESPONSIVE ====== */
+        @media (min-width: 600px) {
+            .modal-overlay { align-items: center; }
+            .modal { border-radius: var(--radius); }
+        }
+
+        @media (max-width: 400px) {
+            .form-row { grid-template-columns: 1fr; }
+            .jadwal-time { font-size: 1.2rem; min-width: 55px; }
+            .btn-bunyi { font-size: 1rem; padding: 14px; }
+        }
+        @media (min-width: 760px) {
+            body { padding-left: 190px; }
+            .header { margin-left: -190px; padding-left: 210px; }
+            .app-nav { top: 0; right: auto; bottom: 0; width: 190px; height: 100vh;
+                grid-template-columns: 1fr; grid-template-rows: repeat(4, 64px);
+                align-content: center; border-top: 0; border-right: 1px solid var(--border);
+                padding: 20px 12px; gap: 8px; }
+            .nav-item { flex-direction: row; justify-content: flex-start; gap: 12px;
+                padding: 0 18px; border-radius: 10px; }
+            .nav-item small { font-size: .85rem; }
+            .container { padding-bottom: 24px; }
+            .modal-overlay { align-items: center; }
+            .modal { border-radius: var(--radius); }
+        }
+        @media (max-width: 520px) {
+            .container { padding: 12px 12px 84px; }
+            .header { padding: 12px; }
+            .header-clock { font-size: 1.65rem; }
+            .card { padding: 15px; margin-bottom: 12px; }
+            .clock-grid { gap: 7px; }
+            .clock-item { padding: 8px; }
+            .clock-value { font-size: .8rem; }
+            .jadwal-item { gap: 8px; padding: 11px 10px; }
+            .jadwal-actions { flex-direction: column; }
+            .form-actions { flex-wrap: wrap; }
+            .form-actions .btn { flex: 1 1 42%; }
+            .upload-area { flex-direction: column; align-items: stretch; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HEADER -->
+    <div class="header">
+        <h1>🔔 <span>Sounds</span>Bell</h1>
+        <div class="header-clock" id="clock">--:--:--</div>
+        <div class="header-date" id="dateInfo">Memuat...</div>
+        <div class="status-badge online" id="statusBadge">● ONLINE</div>
+        <div><button class="admin-button" id="adminButton" onclick="toggleAdminAccess()">Admin</button></div>
+    </div>
+
+    <nav class="app-nav" aria-label="Navigasi utama">
+        <button class="nav-item active" data-target="home" onclick="showPage('home')"><span>⌂</span><small>Beranda</small></button>
+        <button class="nav-item" data-target="schedule" onclick="showPage('schedule')"><span>▣</span><small>Jadwal</small></button>
+        <button class="nav-item" data-target="audio" onclick="showPage('audio')"><span>♪</span><small>Audio</small></button>
+        <button class="nav-item" data-target="settings" onclick="showPage('settings')"><span>⚙</span><small>Pengaturan</small></button>
+    </nav>
+
+    <div class="container">
+        <div class="page-heading" id="pageHeading">Beranda</div>
+        <div class="card page-card page-audio">
+            <div class="card-title">Status Audio</div>
+            <div class="clock-grid">
+                <div class="clock-item"><div class="clock-label">Audio Engine</div><div class="clock-value" id="audioEngineStatus">Memuat...</div></div>
+                <div class="clock-item"><div class="clock-label">Sedang Diputar</div><div class="clock-value" id="audioCurrentFile">-</div></div>
+                <div class="clock-item"><div class="clock-label">Jumlah Antrean</div><div class="clock-value" id="audioQueueSize">0</div></div>
+                <div class="clock-item"><div class="clock-label">Terakhir Mulai</div><div class="clock-value" id="audioLastStarted">-</div></div>
+            </div>
+            <div class="clock-value clock-status-warn" id="audioError" style="margin-top:10px;"></div>
+            <button class="btn btn-secondary admin-only-inline" style="margin-top:10px;" onclick="reinitializeAudio()">Coba Aktifkan Ulang Audio</button>
+        </div>
+        <div class="card page-card page-audio audio-library">
+            <div class="card-title">Koleksi Audio</div>
+            <div id="audioLibraryList" class="audio-library-list">Memuat audio...</div>
+        </div>
+        <div class="card admin-only-card page-card page-audio">
+            <div class="card-title">Riwayat Announcement</div>
+            <div id="announcementHistory" class="history-list"><div class="empty-state">Belum ada riwayat.</div></div>
+        </div>
+        <div class="card page-card page-settings operator-only">
+            <div class="card-title">Pengaturan Dilindungi</div>
+            <p class="muted-copy">Login admin diperlukan untuk mengubah jadwal, audio, delay, dan koneksi X100.</p>
+            <button class="btn btn-primary" onclick="toggleAdminAccess()">Login Admin</button>
+        </div>
+
+        <!-- CLOCK STATUS -->
+        <div class="card page-card page-home">
+            <div class="card-title">Status Sinkron Jam</div>
+            <div class="clock-grid">
+                <div class="clock-item">
+                    <div class="clock-label">Status X100</div>
+                    <div class="clock-value"><span class="status-pill disconnected" id="clockConnection">Disconnected</span></div>
+                </div>
+                <div class="clock-item">
+                    <div class="clock-label">Jam Acuan Aktif</div>
+                    <div class="clock-value" id="clockDeviceTime">-</div>
+                </div>
+                <div class="clock-item">
+                    <div class="clock-label">Jam X100 Last Sync</div>
+                    <div class="clock-value" id="clockReferenceTime">-</div>
+                </div>
+                <div class="clock-item">
+                    <div class="clock-label">Jam Laptop</div>
+                    <div class="clock-value" id="clockLocal">-</div>
+                </div>
+                <div class="clock-item">
+                    <div class="clock-label">Offset</div>
+                    <div class="clock-value" id="clockOffset">-</div>
+                </div>
+                <div class="clock-item">
+                    <div class="clock-label">Last Sync</div>
+                    <div class="clock-value" id="clockLastSync">-</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- X100 CONNECTION -->
+        <div class="card admin-only-card page-card page-settings">
+            <div class="card-title">Pengaturan Sistem</div>
+            <div class="delay-settings admin-only-flex" style="margin-bottom:18px;">
+                <div class="form-group">
+                    <label>Delay Announcement Setelah Bell X100 (detik)</label>
+                    <input type="number" id="delayInput" min="0" max="300" step="1" value="3">
+                </div>
+                <button class="btn btn-primary" onclick="saveDelaySetting()">Simpan Delay</button>
+            </div>
+            <div class="card-title">Koneksi Fingerprint X100</div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>IP X100</label>
+                    <input type="text" id="x100Host" inputmode="decimal" placeholder="10.10.21.109">
+                </div>
+                <div class="form-group">
+                    <label>Port X100</label>
+                    <input type="number" id="x100Port" min="1" max="65535" value="4370">
+                </div>
+            </div>
+            <div class="form-actions">
+                <button class="btn btn-secondary" onclick="testX100()">Tes Koneksi</button>
+                <button class="btn btn-primary" onclick="saveX100()">Simpan &amp; Reconnect</button>
+                <button class="btn btn-secondary" onclick="syncX100Now()">Sync Sekarang</button>
+                <button class="btn btn-secondary" onclick="changeAdminPin()">Ganti PIN</button>
+            </div>
+            <div class="form-group" style="margin-top:12px;">
+                <label>PIN Admin Baru (4–12 digit)</label>
+                <input type="password" id="newAdminPin" inputmode="numeric" maxlength="12" autocomplete="new-password">
+            </div>
+        </div>
+
+        <!-- MANUAL TRIGGER -->
+        <div class="card page-card page-home">
+            <div class="card-title">⚡ Kontrol Manual</div>
+            <div class="audio-select-row">
+                <select id="manualAudio">
+                    <option value="">-- Pilih file audio --</option>
+                </select>
+            </div>
+            <div class="btn-bunyi-row">
+                <button class="btn-bunyi" id="btnBunyi" onclick="bunyiSekarang()">
+                    🔔 Bunyi Sekarang
+                </button>
+                <button class="btn-stop" onclick="stopAudio()">⏹ Stop</button>
+            </div>
+        </div>
+
+        <!-- JADWAL LIST -->
+        <div class="card page-card page-schedule">
+            <div class="card-title" style="justify-content:space-between;">
+                <span>📅 Daftar Jadwal</span>
+                <button class="btn btn-primary btn-sm admin-only-inline" onclick="showModal()">+ Tambah</button>
+            </div>
+            <div id="jadwalList" class="jadwal-list">
+                <div class="empty-state">Memuat jadwal...</div>
+            </div>
+        </div>
+
+        <!-- UPLOAD AUDIO -->
+        <div class="card admin-only-card page-card page-audio">
+            <div class="card-title">📁 Upload File Audio (MP3)</div>
+            <div class="upload-area">
+                <input type="file" id="audioFile" accept=".mp3">
+                <button class="btn btn-primary" onclick="uploadFile()">Upload</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- MODAL: Add/Edit Jadwal -->
+    <div class="modal-overlay" id="modalOverlay" onclick="closeModalOverlay(event)">
+        <div class="modal">
+            <h3 id="modalTitle">Tambah Jadwal</h3>
+            <input type="hidden" id="editId" value="">
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Waktu</label>
+                    <input type="time" id="formWaktu" value="07:00">
+                </div>
+                <div class="form-group">
+                    <label>File Audio</label>
+                    <select id="formAudio">
+                        <option value="">-- Pilih --</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Keterangan</label>
+                <input type="text" id="formKet" placeholder="contoh: Bel Masuk Pagi">
+            </div>
+
+            <div class="form-group">
+                <label>Hari</label>
+                <div class="hari-group" id="hariGroup">
+                    <label class="hari-chip" data-hari="Senin"><input type="checkbox" value="Senin">Sen</label>
+                    <label class="hari-chip" data-hari="Selasa"><input type="checkbox" value="Selasa">Sel</label>
+                    <label class="hari-chip" data-hari="Rabu"><input type="checkbox" value="Rabu">Rab</label>
+                    <label class="hari-chip" data-hari="Kamis"><input type="checkbox" value="Kamis">Kam</label>
+                    <label class="hari-chip" data-hari="Jumat"><input type="checkbox" value="Jumat">Jum</label>
+                    <label class="hari-chip" data-hari="Sabtu"><input type="checkbox" value="Sabtu">Sab</label>
+                    <label class="hari-chip" data-hari="Minggu"><input type="checkbox" value="Minggu">Min</label>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button class="btn btn-primary" onclick="saveJadwal()" style="flex:1;">Simpan</button>
+                <button class="btn btn-secondary" onclick="hideModal()">Batal</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADMIN LOGIN -->
+    <div class="modal-overlay" id="adminModalOverlay">
+        <div class="modal">
+            <h3>Login Admin</h3>
+            <div class="form-group">
+                <label>PIN Admin</label>
+                <input type="password" id="adminPin" inputmode="numeric" maxlength="12" autocomplete="current-password">
+            </div>
+            <div class="form-actions">
+                <button class="btn btn-primary" onclick="loginAdmin()" style="flex:1;">Login</button>
+                <button class="btn btn-secondary" onclick="hideAdminLogin()">Batal</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST CONTAINER -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+    /* ============================================================
+       SoundsBell Dashboard - JavaScript
+       Compatible with older browsers (no optional chaining, etc.)
+       ============================================================ */
+
+    var API_BASE = '';
+    var isAdmin = false;
+
+    // ---- Page Navigation ----
+    function showPage(page) {
+        var allowed = {home: "Beranda", schedule: "Jadwal", audio: "Audio", settings: "Pengaturan"};
+        if (!allowed[page]) page = "home";
+        document.body.setAttribute("data-page", page);
+        document.getElementById("pageHeading").textContent = allowed[page];
+        var buttons = document.querySelectorAll(".nav-item");
+        for (var i = 0; i < buttons.length; i++) {
+            if (buttons[i].getAttribute("data-target") === page) buttons[i].classList.add("active");
+            else buttons[i].classList.remove("active");
+        }
+        window.scrollTo(0, 0);
+    }
+
+    // ---- Toast Notifications ----
+    function showToast(msg, type) {
+        var container = document.getElementById('toastContainer');
+        var el = document.createElement('div');
+        el.className = 'toast ' + (type || 'success');
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(function() {
+            el.style.opacity = '0';
+            setTimeout(function() { el.remove(); }, 300);
+        }, 3000);
+    }
+
+    // ---- Clock ----
+    function updateClock() {
+        var now = new Date();
+        var h = String(now.getHours()).padStart(2, '0');
+        var m = String(now.getMinutes()).padStart(2, '0');
+        var s = String(now.getSeconds()).padStart(2, '0');
+        document.getElementById('clock').textContent = h + ':' + m + ':' + s;
+
+        var hariArr = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+        var bulanArr = ['Januari','Februari','Maret','April','Mei','Juni',
+                        'Juli','Agustus','September','Oktober','November','Desember'];
+        var hari = hariArr[now.getDay()];
+        var tgl = now.getDate();
+        var bulan = bulanArr[now.getMonth()];
+        var tahun = now.getFullYear();
+        document.getElementById('dateInfo').textContent = hari + ', ' + tgl + ' ' + bulan + ' ' + tahun;
+    }
+
+    // Header clock is filled from /api/status so it follows the server reference time.
+
+    // ---- Fetch Audio Files ----
+    var audioFilesList = [];
+
+    function loadAudioFiles() {
+        fetch(API_BASE + '/api/audio-files')
+            .then(function(r) { return r.json(); })
+            .then(function(files) {
+                audioFilesList = files;
+                populateAudioSelect('manualAudio', files, '');
+                populateAudioSelect('formAudio', files, '');
+                renderAudioLibrary(files);
+            })
+            .catch(function() {});
+    }
+
+    function renderAudioLibrary(files) {
+        var container = document.getElementById("audioLibraryList");
+        if (!files || files.length === 0) {
+            container.innerHTML = "<div class=\"empty-state\">Belum ada file MP3.</div>";
+            return;
+        }
+        var html = "";
+        for (var i = 0; i < files.length; i++) {
+            html += "<div class=\"audio-library-item\"><span>♪</span>" + escHtml(files[i]) + "</div>";
+        }
+        container.innerHTML = html;
+    }
+
+    function populateAudioSelect(selectId, files, selected) {
+        var sel = document.getElementById(selectId);
+        var html = '<option value="">-- Pilih file audio --</option>';
+        for (var i = 0; i < files.length; i++) {
+            var s = files[i] === selected ? ' selected' : '';
+            html += '<option value="' + files[i] + '"' + s + '>' + files[i] + '</option>';
+        }
+        sel.innerHTML = html;
+    }
+
+    // ---- Fetch & Render Jadwal ----
+    function loadJadwal() {
+        fetch(API_BASE + '/api/jadwal')
+            .then(function(r) { return r.json(); })
+            .then(function(data) { renderJadwal(data); })
+            .catch(function() {
+                document.getElementById('jadwalList').innerHTML =
+                    '<div class="empty-state">Gagal memuat jadwal</div>';
+            });
+    }
+
+    function renderJadwal(data) {
+        var container = document.getElementById("jadwalList");
+        if (!data || data.length === 0) {
+            container.innerHTML = "<div class=\"empty-state\">Belum ada jadwal.</div>";
+            return;
+        }
+        data.sort(function(a, b) { return a.waktu.localeCompare(b.waktu); });
+        var html = "";
+        for (var i = 0; i < data.length; i++) {
+            var item = data[i];
+            var cls = item.aktif ? "" : " inactive";
+            var toggleCls = item.aktif ? "on" : "off";
+            var hariHtml = "";
+            var hariList = item.hari || [];
+            for (var j = 0; j < hariList.length; j++) {
+                hariHtml += "<span class=\"hari-tag\">" + escHtml(hariList[j].substring(0, 3)) + "</span>";
+            }
+            var toggleHtml = isAdmin ? ("<button class=\"jadwal-toggle " + toggleCls + "\" onclick=\"toggleJadwal(\x27" + item.id + "\x27)\" title=\"Toggle aktif\"></button>") : "";
+            var actionsHtml = isAdmin ? ("<div class=\"jadwal-actions\">"
+                + "<button onclick=\"editJadwal(\x27" + item.id + "\x27)\" title=\"Edit\">✏️</button>"
+                + "<button onclick=\"deleteJadwal(\x27" + item.id + "\x27)\" title=\"Hapus\">🗑️</button></div>") : "";
+            html += "<div class=\"jadwal-item" + cls + "\">" + toggleHtml
+                + "<div class=\"jadwal-time\">" + escHtml(item.waktu) + "</div>"
+                + "<div class=\"jadwal-info\"><div class=\"ket\">" + escHtml(item.keterangan || "-") + "</div>"
+                + "<div class=\"detail\">🎵 " + escHtml(item.file_audio || "-") + "</div>"
+                + "<div class=\"hari-tags\">" + hariHtml + "</div></div>"
+                + actionsHtml + "</div>";
+        }
+        container.innerHTML = html;
+    }
+
+    function escHtml(s) {
+        var d = document.createElement('div');
+        d.textContent = s;
+        return d.innerHTML;
+    }
+
+    // ---- Bunyi Sekarang ----
+    function bunyiSekarang() {
+        var sel = document.getElementById('manualAudio');
+        var body = {};
+        if (sel.value) { body.file_audio = sel.value; }
+
+        var btn = document.getElementById('btnBunyi');
+        btn.textContent = '🔊 Sedang Berbunyi...';
+        btn.classList.add('playing');
+
+        fetch(API_BASE + '/api/bunyi', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(body)
+        })
+        .then(function(r) { return r.json(); })
+        .then(function(d) {
+            if (d.error) {
+                showToast(d.error, 'error');
+                resetBunyiBtn();
+            } else {
+                showToast(d.message, 'success');
+                setTimeout(resetBunyiBtn, 5000);
+            }
+        })
+        .catch(function() {
+            showToast('Gagal menghubungi server', 'error');
+            resetBunyiBtn();
+        });
+    }
+
+    function resetBunyiBtn() {
+        var btn = document.getElementById('btnBunyi');
+        btn.textContent = '🔔 Bunyi Sekarang';
+        btn.classList.remove('playing');
+    }
+
+    function stopAudio() {
+        fetch(API_BASE + '/api/stop', { method: 'POST' })
+            .then(function(r) { return r.json(); })
+            .then(function(d) {
+                showToast('Audio dihentikan', 'success');
+                resetBunyiBtn();
+            })
+            .catch(function() { showToast('Gagal menghentikan audio', 'error'); });
+    }
+
+    // ---- Modal ----
+    function showModal() {
+        document.getElementById('modalTitle').textContent = 'Tambah Jadwal';
+        document.getElementById('editId').value = '';
+        document.getElementById('formWaktu').value = '07:00';
+        document.getElementById('formKet').value = '';
+        populateAudioSelect('formAudio', audioFilesList, '');
+        resetHariChips([]);
+        document.getElementById('modalOverlay').classList.add('active');
+    }
+
+    function hideModal() {
+        document.getElementById('modalOverlay').classList.remove('active');
+    }
+
+    function closeModalOverlay(e) {
+        if (e.target === document.getElementById('modalOverlay')) {
+            hideModal();
+        }
+    }
+
+    // ---- Hari Chips ----
+    var hariChips = document.querySelectorAll('.hari-chip');
+    for (var i = 0; i < hariChips.length; i++) {
+        (function(chip) {
+            chip.addEventListener('click', function(e) {
+                e.preventDefault();
+                var cb = chip.querySelector('input');
+                cb.checked = !cb.checked;
+                if (cb.checked) {
+                    chip.classList.add('active');
+                } else {
+                    chip.classList.remove('active');
+                }
+            });
+        })(hariChips[i]);
+    }
+
+    function getSelectedHari() {
+        var result = [];
+        var chips = document.querySelectorAll('.hari-chip input:checked');
+        for (var i = 0; i < chips.length; i++) {
+            result.push(chips[i].value);
+        }
+        return result;
+    }
+
+    function resetHariChips(selected) {
+        var chips = document.querySelectorAll('.hari-chip');
+        for (var i = 0; i < chips.length; i++) {
+            var cb = chips[i].querySelector('input');
+            var hari = chips[i].getAttribute('data-hari');
+            var isActive = selected.indexOf(hari) !== -1;
+            cb.checked = isActive;
+            if (isActive) {
+                chips[i].classList.add('active');
+            } else {
+                chips[i].classList.remove('active');
+            }
+        }
+    }
+
+    // ---- CRUD ----
+    function saveJadwal() {
+        var editId = document.getElementById('editId').value;
+        var waktu = document.getElementById('formWaktu').value;
+        var fileAudio = document.getElementById('formAudio').value;
+        var ket = document.getElementById('formKet').value;
+        var hari = getSelectedHari();
+
+        if (!waktu) { showToast('Waktu harus diisi', 'error'); return; }
+        if (hari.length === 0) { showToast('Pilih minimal satu hari', 'error'); return; }
+        if (!fileAudio) { showToast('Pilih file audio', 'error'); return; }
+
+        var body = {
+            waktu: waktu,
+            hari: hari,
+            file_audio: fileAudio,
+            keterangan: ket,
+            aktif: true
+        };
+
+        var url = API_BASE + '/api/jadwal';
+        var method = 'POST';
+        if (editId) {
+            url = API_BASE + '/api/jadwal/' + editId;
+            method = 'PUT';
+        }
+
+        fetch(url, {
+            method: method,
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(body)
+        })
+        .then(function(r) { return r.json(); })
+        .then(function(d) {
+            if (d.error) {
+                showToast(d.error, 'error');
+            } else {
+                showToast(editId ? 'Jadwal diperbarui!' : 'Jadwal ditambahkan!', 'success');
+                hideModal();
+                loadJadwal();
+            }
+        })
+        .catch(function() { showToast('Gagal menyimpan jadwal', 'error'); });
+    }
+
+    function editJadwal(id) {
+        fetch(API_BASE + '/api/jadwal')
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                var item = null;
+                for (var i = 0; i < data.length; i++) {
+                    if (data[i].id === id) { item = data[i]; break; }
+                }
+                if (!item) { showToast('Jadwal tidak ditemukan', 'error'); return; }
+
+                document.getElementById('modalTitle').textContent = 'Edit Jadwal';
+                document.getElementById('editId').value = item.id;
+                document.getElementById('formWaktu').value = item.waktu;
+                document.getElementById('formKet').value = item.keterangan || '';
+                populateAudioSelect('formAudio', audioFilesList, item.file_audio);
+                resetHariChips(item.hari || []);
+                document.getElementById('modalOverlay').classList.add('active');
+            })
+            .catch(function() { showToast('Gagal memuat data', 'error'); });
+    }
+
+    function deleteJadwal(id) {
+        if (!confirm('Hapus jadwal ini?')) return;
+        fetch(API_BASE + '/api/jadwal/' + id, { method: 'DELETE' })
+            .then(function(r) { return r.json(); })
+            .then(function(d) {
+                if (d.error) { showToast(d.error, 'error'); }
+                else { showToast('Jadwal dihapus', 'success'); loadJadwal(); }
+            })
+            .catch(function() { showToast('Gagal menghapus', 'error'); });
+    }
+
+    function toggleJadwal(id) {
+        fetch(API_BASE + '/api/jadwal/' + id + '/toggle', { method: 'POST' })
+            .then(function(r) { return r.json(); })
+            .then(function(d) {
+                if (d.error) { showToast(d.error, 'error'); }
+                else { loadJadwal(); }
+            })
+            .catch(function() { showToast('Gagal toggle jadwal', 'error'); });
+    }
+
+    // ---- Upload ----
+    function uploadFile() {
+        var input = document.getElementById('audioFile');
+        if (!input.files || input.files.length === 0) {
+            showToast('Pilih file MP3 terlebih dahulu', 'error');
+            return;
+        }
+        var formData = new FormData();
+        formData.append('file', input.files[0]);
+
+        fetch(API_BASE + '/api/upload', {
+            method: 'POST',
+            body: formData
+        })
+        .then(function(r) { return r.json(); })
+        .then(function(d) {
+            if (d.error) {
+                showToast(d.error, 'error');
+            } else {
+                showToast(d.message, 'success');
+                input.value = '';
+                loadAudioFiles();
+            }
+        })
+        .catch(function() { showToast('Upload gagal', 'error'); });
+    }
+
+    // ---- Audio Health & History ----
+    function updateAudioStatus(audio) {
+        audio = audio || {};
+        var status = document.getElementById("audioEngineStatus");
+        status.textContent = audio.ready ? "Siap" : "Bermasalah";
+        status.className = "clock-value " + (audio.ready ? "clock-status-ok" : "clock-status-warn");
+        document.getElementById("audioCurrentFile").textContent = audio.current_file || (audio.is_playing ? "Memutar audio" : "-");
+        document.getElementById("audioQueueSize").textContent = audio.queue_size || 0;
+        document.getElementById("audioLastStarted").textContent = audio.last_started || "-";
+        document.getElementById("audioError").textContent = audio.error || "";
+    }
+
+    function loadAnnouncementHistory() {
+        if (!isAdmin) return;
+        fetch(API_BASE + "/api/announcement-history?limit=30")
+            .then(function(r) { return r.json(); }).then(function(items) {
+                var container = document.getElementById("announcementHistory");
+                if (!items || items.length === 0) { container.innerHTML = "<div class=\"empty-state\">Belum ada riwayat.</div>"; return; }
+                var html = "";
+                for (var i = 0; i < items.length; i++) {
+                    var item = items[i];
+                    var resultClass = item.success ? "history-ok" : "history-fail";
+                    var resultText = item.success ? "Berhasil" : "Gagal";
+                    html += "<div class=\"history-item\"><div class=\"history-main\"><span>"
+                        + escHtml(item.file_audio || "-") + "</span><span class=\"" + resultClass + "\">" + resultText + "</span></div>"
+                        + "<div class=\"history-detail\">" + escHtml((item.timestamp || "-") + " • " + (item.source || "-")) + "</div>"
+                        + (item.detail ? "<div class=\"history-detail\">" + escHtml(item.detail) + "</div>" : "") + "</div>";
+                }
+                container.innerHTML = html;
+            });
+    }
+
+    function reinitializeAudio() {
+        fetch(API_BASE + "/api/audio/reinitialize", {method: "POST"})
+            .then(function(r) { return r.json(); }).then(function(d) {
+                updateAudioStatus(d.audio);
+                showToast(d.ready ? "Audio berhasil diaktifkan" : "Audio masih bermasalah", d.ready ? "success" : "error");
+            }).catch(function() { showToast("Gagal mencoba ulang audio", "error"); });
+    }
+
+    // ---- Server Status ----
+    function loadStatus() {
+        fetch(API_BASE + "/api/status")
+            .then(function(r) { return r.json(); })
+            .then(function(d) { updateServerStatus(d); })
+            .catch(function() {
+                document.getElementById("statusBadge").textContent = "OFFLINE";
+            });
+    }
+
+    function updateServerStatus(d) {
+        if (!d) return;
+        document.getElementById("clock").textContent = d.waktu || "--:--:--";
+        document.getElementById("dateInfo").textContent = (d.hari || "-") + ", " + (d.tanggal || "-");
+
+        updateAudioStatus(d.audio || {});
+        var clock = d.clock || {};
+        var connected = clock.connected === true;
+        var badge = document.getElementById("statusBadge");
+        badge.className = connected ? "status-badge online" : "status-badge";
+        badge.textContent = connected ? "ONLINE • X100" : "ONLINE • JAM LAPTOP";
+
+        var conn = document.getElementById("clockConnection");
+        conn.className = connected ? "status-pill connected" : "status-pill disconnected";
+        conn.textContent = connected ? "Connected" : "Fallback: Jam Laptop";
+
+        document.getElementById("clockDeviceTime").textContent = clock.reference_time || "-";
+        document.getElementById("clockReferenceTime").textContent = clock.device_time || "-";
+        document.getElementById("clockOffset").textContent = clock.offset_seconds === null || clock.offset_seconds === undefined ? "-" : clock.offset_seconds + " detik";
+        document.getElementById("clockLastSync").textContent = clock.last_sync || clock.last_error || "Belum sync";
+        document.getElementById("clockLocal").textContent = clock.local_time || "-";
+
+        var delayInput = document.getElementById("delayInput");
+        if (document.activeElement !== delayInput) {
+            delayInput.value = d.play_delay_seconds || 0;
+        }
+    }
+
+    function saveDelaySetting() {
+        var input = document.getElementById("delayInput");
+        var value = parseInt(input.value, 10);
+        if (isNaN(value) || value < 0 || value > 300) {
+            showToast("Delay harus 0 sampai 300 detik", "error");
+            return;
+        }
+
+        fetch(API_BASE + "/api/settings", {
+            method: "PUT",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({play_delay_seconds: value})
+        })
+        .then(function(r) { return r.json(); })
+        .then(function(d) {
+            if (d.error) {
+                showToast(d.error, "error");
+            } else {
+                showToast("Delay disimpan", "success");
+                loadStatus();
+            }
+        })
+        .catch(function() { showToast("Gagal menyimpan delay", "error"); });
+    }
+
+    // ---- Admin Session ----
+    function setAdminMode(value) {
+        isAdmin = value === true;
+        if (isAdmin) document.body.classList.add("admin-mode");
+        else document.body.classList.remove("admin-mode");
+        document.getElementById("adminButton").textContent = isAdmin ? "Logout Admin" : "Login Admin";
+        loadJadwal();
+        if (isAdmin) { loadX100Config(); loadAnnouncementHistory(); }
+    }
+
+    function checkAdminStatus() {
+        fetch(API_BASE + "/api/auth/status")
+            .then(function(r) { return r.json(); })
+            .then(function(d) { setAdminMode(d.admin === true); })
+            .catch(function() { setAdminMode(false); });
+    }
+
+    function toggleAdminAccess() {
+        if (isAdmin) {
+            fetch(API_BASE + "/api/auth/logout", {method: "POST"})
+                .then(function() { setAdminMode(false); showToast("Logout admin berhasil", "success"); });
+        } else {
+            document.getElementById("adminPin").value = "";
+            document.getElementById("adminModalOverlay").classList.add("active");
+            document.getElementById("adminPin").focus();
+        }
+    }
+
+    function hideAdminLogin() {
+        document.getElementById("adminModalOverlay").classList.remove("active");
+    }
+
+    function loginAdmin() {
+        var pin = document.getElementById("adminPin").value;
+        fetch(API_BASE + "/api/auth/login", {
+            method: "POST", headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({pin: pin})
+        }).then(function(r) { return r.json(); }).then(function(d) {
+            if (d.error) showToast(d.error, "error");
+            else { hideAdminLogin(); setAdminMode(true); showToast(d.message, "success"); }
+        }).catch(function() { showToast("Login gagal", "error"); });
+    }
+
+    function changeAdminPin() {
+        var input = document.getElementById("newAdminPin");
+        var pin = input.value;
+        fetch(API_BASE + "/api/auth/pin", {
+            method: "PUT", headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({new_pin: pin})
+        }).then(function(r) { return r.json(); }).then(function(d) {
+            if (d.error) showToast(d.error, "error");
+            else { input.value = ""; showToast(d.message, "success"); }
+        }).catch(function() { showToast("Gagal mengubah PIN", "error"); });
+    }
+
+    // ---- X100 Connection ----
+    function getX100Form() {
+        return {
+            host: document.getElementById("x100Host").value.trim(),
+            port: parseInt(document.getElementById("x100Port").value, 10)
+        };
+    }
+
+    function loadX100Config() {
+        fetch(API_BASE + "/api/x100/config")
+            .then(function(r) { return r.json(); })
+            .then(function(d) {
+                document.getElementById("x100Host").value = d.host || "";
+                document.getElementById("x100Port").value = d.port || 4370;
+            })
+            .catch(function() { showToast("Gagal memuat konfigurasi X100", "error"); });
+    }
+
+    function testX100() {
+        showToast("Menguji koneksi X100...", "success");
+        fetch(API_BASE + "/api/x100/test", {
+            method: "POST", headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(getX100Form())
+        }).then(function(r) { return r.json(); }).then(function(d) {
+            if (d.error) showToast(d.error, "error");
+            else if (d.connected) showToast("Koneksi X100 berhasil", "success");
+            else showToast("X100 tidak terhubung: " + ((d.clock || {}).last_error || "Tidak ada respons"), "error");
+        }).catch(function() { showToast("Tes koneksi gagal", "error"); });
+    }
+
+    function saveX100() {
+        fetch(API_BASE + "/api/x100/config", {
+            method: "PUT", headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(getX100Form())
+        }).then(function(r) { return r.json(); }).then(function(d) {
+            if (d.error) showToast(d.error, "error");
+            else if (d.connected) showToast("Konfigurasi disimpan, X100 terhubung", "success");
+            else showToast("Konfigurasi disimpan; sementara memakai jam laptop", "error");
+            loadStatus();
+        }).catch(function() { showToast("Gagal menyimpan konfigurasi", "error"); });
+    }
+
+    function syncX100Now() {
+        fetch(API_BASE + "/api/x100/sync", {method: "POST"})
+            .then(function(r) { return r.json(); }).then(function(d) {
+                if (d.connected) showToast("Sinkronisasi X100 berhasil", "success");
+                else showToast("Sync gagal; scheduler memakai jam laptop", "error");
+                loadStatus();
+            }).catch(function() { showToast("Permintaan sync gagal", "error"); });
+    }
+
+    // ---- Init ----
+    showPage("home");
+    loadAudioFiles();
+    loadJadwal();
+    checkAdminStatus();
+    loadStatus();
+
+    // Refresh status every 2 seconds and jadwal every 30 seconds
+    setInterval(loadStatus, 2000);
+    setInterval(loadJadwal, 30000);
+    setInterval(checkAdminStatus, 60000);
+    </script>
+
+</body>
+</html>

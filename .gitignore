@@ -1,0 +1,27 @@
+__pycache__/
+*.py[cod]
+*.log
+
+# Runtime configuration contains the admin PIN hash and session secret.
+settings.json
+settings.json.bak
+settings.json.tmp
+
+# Runtime data and recovery files.
+announcement_history.json
+announcement_history.json.bak
+announcement_history.json.tmp
+jadwal.json.bak
+jadwal.json.tmp
+
+# Uploaded audio can be large or operationally sensitive.
+static/audio/*.mp3
+
+# Local environments and editor files.
+.venv/
+venv/
+.env
+.idea/
+.vscode/
+Thumbs.db
+.DS_Store

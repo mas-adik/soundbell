@@ -1,0 +1,26 @@
+[
+  {
+    "id": "bel001",
+    "waktu": "07:00",
+    "hari": ["Senin", "Selasa", "Rabu", "Kamis", "Jumat"],
+    "file_audio": "bel_masuk.mp3",
+    "keterangan": "Bel Masuk Pagi",
+    "aktif": true
+  },
+  {
+    "id": "bel002",
+    "waktu": "12:00",
+    "hari": ["Senin", "Selasa", "Rabu", "Kamis", "Jumat"],
+    "file_audio": "bel_istirahat.mp3",
+    "keterangan": "Bel Istirahat Siang",
+    "aktif": true
+  },
+  {
+    "id": "bel003",
+    "waktu": "16:00",
+    "hari": ["Senin", "Selasa", "Rabu", "Kamis", "Jumat"],
+    "file_audio": "bel_pulang.mp3",
+    "keterangan": "Bel Pulang",
+    "aktif": true
+  }
+]
