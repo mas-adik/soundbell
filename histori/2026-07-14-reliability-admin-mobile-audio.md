@@ -55,6 +55,12 @@ Memperbaiki SoundsBell setelah mati listrik menyebabkan IP X100 berubah dan anno
 - Struktur audio worker dan antrean tervalidasi.
 - Pengujian aktual di notebook lulus: dashboard, audio, X100, fallback, pengaturan persisten, auto-start, dan pemulihan setelah notebook mati karena baterai habis.
 
+## Shortcut Home Screen
+
+- Ditambahkan ikon lonceng SoundsBell resolusi tinggi.
+- Ditambahkan favicon, Apple Touch Icon, theme color, metadata standalone, dan Web App Manifest.
+- Shortcut lama di HP harus dihapus dan dibuat ulang agar ikon baru digunakan.
+
 ## Catatan Repository
 
 `settings.json`, backup runtime, history playback, cache Python, dan MP3 upload diabaikan oleh Git. Hal ini penting karena `settings.json` produksi berisi hash PIN serta secret sesi. Aplikasi dapat membuat settings runtime saat pertama dijalankan.

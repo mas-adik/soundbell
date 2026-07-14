@@ -194,6 +194,12 @@ Dashboard memakai empat menu agar nyaman di HP:
 
 Pada HP navigasi berada tetap di bawah layar. Pada desktop navigasi berubah menjadi sidebar di sisi kiri.
 
+### Shortcut dengan Ikon di HP
+
+Dashboard menyediakan Web App Manifest, favicon, dan Apple Touch Icon. Setelah deploy versi terbaru, hapus shortcut SoundsBell lama dari Home Screen, buka ulang dashboard di browser, kemudian pilih **Add to Home Screen/Tambahkan ke Layar Utama**. Shortcut baru akan memakai ikon lonceng SoundsBell dan terbuka dalam tampilan standalone bila didukung browser.
+
+Jika ikon lama masih tampil, bersihkan cache browser untuk alamat dashboard lalu buat ulang shortcut.
+
 
 1. Buka browser di HP → akses `http://[IP_PC]:5000`
 2. **Tambah Jadwal**: Klik "+ Tambah" → isi waktu, pilih hari, pilih file audio
